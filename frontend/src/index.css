@@ -11,3 +11,9 @@ button { background: #2563eb; color: white; cursor: pointer; margin: 4px; }
 .warn { color: #fbbf24; }
 .scroll { overflow-x: auto; }
 svg text { fill: #e8eefc; }
+
+nav button { background: #12244a; }
+nav button.active { background: #2563eb; }
+.row { cursor: pointer; align-items: center; }
+.selected { outline: 2px solid #7dd3fc; border-radius: 8px; }
+svg text.key { fill: #f59e0b; font-weight: bold; }
