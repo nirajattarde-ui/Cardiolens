@@ -1,0 +1,13 @@
+body { margin: 0; background: #0b1730; color: #e8eefc; font-family: system-ui, sans-serif; }
+main { max-width: 1000px; margin: auto; padding: 16px; }
+header { display: flex; justify-content: space-between; align-items: center; }
+.card { background: #12244a; border-radius: 12px; padding: 16px; margin: 12px 0; }
+.login { max-width: 320px; margin-top: 60px; display: grid; gap: 8px; }
+input, button { padding: 8px; border-radius: 6px; border: 1px solid #35508a; }
+button { background: #2563eb; color: white; cursor: pointer; margin: 4px; }
+.row { display: flex; flex-wrap: wrap; gap: 12px; padding: 8px; }
+.row small { width: 100%; opacity: 0.7; }
+.found { background: #3b2a10; border-radius: 8px; }
+.warn { color: #fbbf24; }
+.scroll { overflow-x: auto; }
+svg text { fill: #e8eefc; }
