@@ -1,5 +1,6 @@
 import io
 import numpy as np
+import uuid
 from fastapi.testclient import TestClient
 from PIL import Image
 from app.main import app
@@ -67,3 +68,9 @@ def test_history_is_private():
     _, other = new_user()
     assert client.delete(f"/history/{record}", headers=other).status_code == 404
     assert client.delete(f"/history/{record}").status_code == 204
+
+def test_samples():
+    sample = client.get("/samples").json()[0]["id"]
+    assert len(client.get(f"/samples/{sample}/signal").json()["signal"]) == 12
+    assert client.post(f"/samples/{sample}/predict").status_code == 200
+    assert client.get("/samples/nothing/signal").status_code == 404

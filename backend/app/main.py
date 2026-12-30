@@ -15,6 +15,34 @@ app = FastAPI(title="CardioLens API")
 Base.metadata.create_all(engine)
 app.include_router(auth.router)
 
+import json
+import os
+import time
+from pathlib import Path
+from fastapi.middleware.cors import CORSMiddleware
+
+app.add_middleware(CORSMiddleware,
+                   allow_origins=[os.getenv("FRONTEND_URL", "http://localhost:5173")],
+                   allow_methods=["GET", "POST", "DELETE"],
+                   allow_headers=["Authorization", "Content-Type"])
+
+SAMPLES = Path(__file__).parents[1] / "samples"
+hits = {}
+
+@app.middleware("http")
+async def headers(request, call_next):
+    response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    return response
+
+def limited_user(user: User = Depends(auth.current_user)):
+    recent = [t for t in hits.get(user.id, []) if time.time() - t < 60]
+    if len(recent) >= 20:
+        raise HTTPException(429, "Too many requests. Wait a minute")
+    hits[user.id] = recent + [time.time()]
+    return user
+
 def read(upload, limit):
     data = upload.file.read(limit + 1)
     if len(data) > limit:
@@ -51,13 +79,13 @@ def save(db, user, kind, output):
 
 @app.post("/predict/signal")
 def signal_route(hea: UploadFile = File(...), dat: UploadFile = File(...),
-                 user: User = Depends(auth.current_user), db: Session = Depends(get_db)):
+                 user: User = Depends(limited_user), db: Session = Depends(get_db)):
     signal = parse_ecg(read(hea, 10_000), read(dat, 24_000))
     return save(db, user, "signal", predictor.predict_signal(signal))
 
 @app.post("/predict/image")
 def image_route(picture: UploadFile = File(...),
-                user: User = Depends(auth.current_user), db: Session = Depends(get_db)):
+                user: User = Depends(limited_user), db: Session = Depends(get_db)):
     data = read(picture, 5_000_000)
     try:
         image = Image.open(io.BytesIO(data))
@@ -82,3 +110,26 @@ def delete(record_id: int, user: User = Depends(auth.current_user),
         raise HTTPException(404, "Not found")
     db.delete(record)
     db.commit()
+
+def load_sample(sample_id):
+    index = json.loads((SAMPLES / "index.json").read_text())
+    if sample_id not in index:
+        raise HTTPException(404, "Sample not found")
+    return parse_ecg((SAMPLES / f"{sample_id}.hea").read_bytes(),
+                     (SAMPLES / f"{sample_id}.dat").read_bytes())
+
+@app.get("/samples")
+def samples():
+    index = json.loads((SAMPLES / "index.json").read_text())
+    return [{"id": k, "label": v} for k, v in index.items()]
+
+@app.get("/samples/{sample_id}/signal")
+def sample_signal(sample_id: str):
+    signal = load_sample(sample_id).T.astype(float).round(3)
+    return {"rate": 100, "signal": signal.tolist()}
+
+@app.post("/samples/{sample_id}/predict")
+def sample_predict(sample_id: str, user: User = Depends(limited_user),
+                   db: Session = Depends(get_db)):
+    output = predictor.predict_signal(load_sample(sample_id))
+    return save(db, user, "sample", output)
