@@ -1,37 +1,48 @@
-import { useState } from "react";
-
 const LEADS = ["I", "II", "III", "aVR", "aVL", "aVF", "V1", "V2", "V3", "V4", "V5", "V6"];
 
 export default function EcgViewer({ signal, highlight, name }) {
-    const [zoom, setZoom] = useState(1);
-    const top = Math.max(...highlight.time, 0.05);
-    const topLead = Math.max(...highlight.leads, 0.05);
-    return (
-        <section className="card">
-            <h2>ECG waves: {name}</h2>
-            <p>Orange shows what influenced ResNet for this class. It is a hint, not proof.
-                Click a result to change the class.</p>
-            {Math.max(...highlight.time) < 0.05 && (
-                <p>No single half-second mattered much for this class.</p>
-            )}
-            <label>Zoom <input type="range" min="1" max="5" step="0.5" value={zoom}
-                onChange={(e) => setZoom(Number(e.target.value))} /></label>
-            <div className="scroll">
-                <svg width={1000 * zoom} height={960}>
-                    {highlight.time.map((v, i) => v >= top * 0.6 && (
-                        <rect key={i} x={i * 50 * zoom} y="0" width={50 * zoom} height="960"
-                            fill="#f59e0b" opacity="0.3" />
-                    ))}
-                    {signal.map((lead, n) => (
-                        <g key={n}>
-                            <text x="4" y={n * 80 + 18}
-                                className={highlight.leads[n] >= topLead / 2 ? "key" : ""}>{LEADS[n]}</text>
-                            <polyline fill="none" stroke="#7dd3fc"
-                                points={lead.map((v, i) => `${i * zoom},${n * 80 + 45 - v * 25}`).join(" ")} />
-                        </g>
-                    ))}
-                </svg>
-            </div>
-        </section>
-    );
+  const peak = Math.max(...signal.flat().map(Math.abs), 0.001);
+  const top = Math.max(...highlight.time, 0.05);
+  const topLead = Math.max(...highlight.leads, 0.05);
+  const line = (lead, from, to, mid) => lead.slice(from, to)
+    .map((v, i) => `${from + i},${mid - (v / peak) * 75}`).join(" ");
+  const label = (n, x, y, text = LEADS[n]) => (
+    <text key={text} x={x} y={y} className={highlight.leads[n] >= topLead / 2 ? "key" : ""}>{text}</text>
+  );
+
+  return (
+    <div className="card">
+      <h2>12-lead ECG: where the model looked for {name}</h2>
+      <svg className="paper" viewBox="0 0 1000 440" role="img" aria-label="12-lead ECG on grid paper">
+        <defs>
+          <pattern id="small" width="10" height="10" patternUnits="userSpaceOnUse">
+            <path d="M10 0H0V10" fill="none" stroke="#f8d9d7" strokeWidth="0.6" />
+          </pattern>
+          <pattern id="big" width="50" height="50" patternUnits="userSpaceOnUse">
+            <rect width="50" height="50" fill="url(#small)" />
+            <path d="M50 0H0V50" fill="none" stroke="#eeb0ac" />
+          </pattern>
+        </defs>
+        <rect width="1000" height="440" fill="url(#big)" />
+        {highlight.time.map((v, i) => v >= 0.05 && v >= top * 0.6 && (
+          <rect key={i} x={i * 50} y="0" width="50" height="440" fill="#f59e0b" opacity="0.22" />
+        ))}
+        {signal.map((lead, n) => {
+          const col = Math.floor(n / 3);
+          const mid = 60 + (n % 3) * 110;
+          return (
+            <g key={n}>
+              <polyline points={line(lead, col * 250, col * 250 + 250, mid)} />
+              {label(n, col * 250 + 6, mid - 40)}
+            </g>
+          );
+        })}
+        <polyline points={line(signal[1], 0, 1000, 390)} />
+        {label(1, 6, 350, "II (full 10 seconds)")}
+      </svg>
+      <p className="note">Orange shows what influenced one model (ResNet). It is a hint, not proof.
+        This drawing shows wave shapes and is not to medical scale.
+        {Math.max(...highlight.time) < 0.05 && " No single half-second mattered much here."}</p>
+    </div>
+  );
 }
