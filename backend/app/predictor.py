@@ -55,3 +55,17 @@ def predict_image(image):
     x = pixels.transpose(2, 0, 1)[None].astype(np.float32)
     thresholds = [image_results["thresholds"][c] for c in CLASSES]
     return {"result": answer(run("image", x), thresholds), "experimental": True}
+
+def explain(signal):
+    x = ((signal - scaler["mean"]) / scaler["std"]).astype(np.float32).T[None]
+    base = run("resnet", x)
+
+    def drop(part):
+        hidden = x.copy()
+        hidden[part] = 0
+        return np.maximum(base - run("resnet", hidden), 0)
+
+    times = np.array([drop((0, slice(None), slice(i, i + 50))) for i in range(0, 1000, 50)])
+    leads = np.array([drop((0, n)) for n in range(12)])
+    return {c: {"time": times[:, k].round(3).tolist(), "leads": leads[:, k].round(3).tolist()}
+            for k, c in enumerate(CLASSES)}

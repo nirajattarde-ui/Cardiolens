@@ -76,12 +76,15 @@ def save(db, user, kind, output):
     db.add(Record(user_id=user.id, kind=kind, output=output))
     db.commit()
     return output
+def with_view(output, signal):
+    return {**output, "signal": signal.T.astype(float).round(3).tolist(),
+            "highlight": predictor.explain(signal)}
 
 @app.post("/predict/signal")
 def signal_route(hea: UploadFile = File(...), dat: UploadFile = File(...),
                  user: User = Depends(limited_user), db: Session = Depends(get_db)):
     signal = parse_ecg(read(hea, 10_000), read(dat, 24_000))
-    return save(db, user, "signal", predictor.predict_signal(signal))
+    return with_view(save(db, user, "signal", predictor.predict_signal(signal)), signal)
 
 @app.post("/predict/image")
 def image_route(picture: UploadFile = File(...),
@@ -131,5 +134,6 @@ def sample_signal(sample_id: str):
 @app.post("/samples/{sample_id}/predict")
 def sample_predict(sample_id: str, user: User = Depends(limited_user),
                    db: Session = Depends(get_db)):
-    output = predictor.predict_signal(load_sample(sample_id))
-    return save(db, user, "sample", output)
+    signal = load_sample(sample_id)
+    output = predictor.predict_signal(signal)
+    return with_view(save(db, user, "sample", output), signal)
