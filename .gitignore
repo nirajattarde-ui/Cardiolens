@@ -6,3 +6,5 @@ node_modules/
 ml/models/
 backend/models/
 *.db
+
+echo/models/
