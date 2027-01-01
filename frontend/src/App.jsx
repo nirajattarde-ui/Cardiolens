@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { wakeEcho } from "./echoServer";
+
 import { api } from "./api";
 import Dashboard from "./Dashboard";
 import "./login.css";
@@ -51,7 +53,11 @@ export default function App() {
   const [busy, setBusy] = useState(false);
   const [info, setInfo] = useState("");
   const [photo, setPhoto] = useState(true);
-
+  useEffect(() => {
+    wakeEcho();
+    const timer = setInterval(() => { if (!document.hidden) wakeEcho(); }, 10 * 60 * 1000);
+    return () => clearInterval(timer);
+  }, []);
   async function submit(event) {
     event.preventDefault();
     setBusy(true);

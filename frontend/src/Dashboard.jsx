@@ -7,6 +7,7 @@ import ResultView from "./ResultView";
 
 import { Loading, Patients } from "./Extras";
 import "./theme.css";
+import Echo from "./Echo";
 
 export default function Dashboard() {
   const [tab, setTab] = useState("Sample");
@@ -44,15 +45,16 @@ export default function Dashboard() {
     event.preventDefault();
     run(path, new FormData(event.target));
   }
-
-  const choosing = tab !== "History" && !output;
+        
+  const choosing = tab !== "History" && tab !== "Echo" && !output;
 
   return (
     <div className="app">
       <header className="topbar">
         <Brand />
         <nav>
-          <button className={tab !== "History" ? "active" : ""} onClick={() => open("Sample")}>New ECG test</button>
+          <button className={tab !== "History" && tab !== "Echo" ? "active" : ""} onClick={() => open("Sample")}>New ECG test</button>
+          <button className={tab === "Echo" ? "active" : ""} onClick={() => open("Echo")}>Ultrasound</button>
           <button className={tab === "History" ? "active" : ""} onClick={() => open("History")}>Past reports</button>
           <button onClick={() => { sessionStorage.clear(); location.reload(); }}>Log out</button>
         </nav>
@@ -93,7 +95,7 @@ export default function Dashboard() {
             <button>Analyse</button>
           </form>
         )}
-        
+        {tab === "Echo" && <Echo />}
         {tab === "History" && (
           <>
             <section className="hero">

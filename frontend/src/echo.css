@@ -1,0 +1,19 @@
+.echo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-top: 14px; }
+.app .echo-sample { margin: 0; padding: 22px; display: grid; gap: 6px; background: #fbfffd; color: #06332c; border: 1px solid #cbe8db; box-shadow: 0 8px 20px rgba(4, 50, 40, 0.1); cursor: pointer; }
+.app .echo-sample:hover { border-color: #19b384; }
+.echo-sample b { font-size: 20px; }
+.app .echo-verdict { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; padding: 14px 22px; margin-top: 4px; text-align: left; }
+.echo-verdict strong { font-size: 48px; font-family: Georgia, serif; }
+.echo-verdict div { flex: 1 1 220px; }
+.echo-verdict p { margin: 4px 0 0; }
+.echo-grid figure { margin: 0; padding: 8px; background: #04211f; color: #e6fff4; border-radius: 16px; text-align: center; }
+.echo-grid img { width: 100%; max-height: 42vh; object-fit: contain; display: block; }
+.echo-key i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin: 0 4px 0 14px; }
+.echo-key .red { background: #ff5a5a; }
+.echo-key .green { background: #50e6a0; }
+.echo-key .blue { background: #5aa0ff; }
+.app form.echo-form { max-width: 860px; margin-top: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.echo-form p, .echo-form button { grid-column: 1 / -1; margin: 0; }
+.app .echo-form label { flex-direction: column; gap: 6px; }
+.app .echo-form input[type="file"] { padding: 10px; }
+@media (max-width: 600px) { .app form.echo-form { grid-template-columns: minmax(0, 1fr); } }
