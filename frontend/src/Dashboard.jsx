@@ -6,6 +6,7 @@ import { NAMES } from "./Result";
 import ResultView from "./ResultView";
 
 import { Loading, Patients } from "./Extras";
+import "./theme.css";
 
 export default function Dashboard() {
   const [tab, setTab] = useState("Sample");
@@ -47,7 +48,7 @@ export default function Dashboard() {
   const choosing = tab !== "History" && !output;
 
   return (
-    <>
+    <div className="app">
       <header className="topbar">
         <Brand />
         <nav>
@@ -57,9 +58,19 @@ export default function Dashboard() {
         </nav>
       </header>
       <main>
-        
         {choosing && (
-          <nav>
+          <section className="hero">
+            <div>
+              <h1>Read an <em>ECG</em></h1>
+              <p>Pick a sample patient or upload your own file.</p>
+            </div>
+            <svg viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true">
+              <path pathLength="1" d="M0 38H60l8-4 8-14 9 22 8-4h30q10 9 20 0h34l7-5 9 9 10-40 9 52 9-16h30q14-22 28 0h123" />
+            </svg>
+          </section>
+        )}
+        {choosing && (
+          <nav className="source">
             {[["Sample", "Sample patients"], ["Signal", "Upload signal files"], ["Picture", "Upload ECG photo"]].map(([name, label]) => (
               <button key={name} className={tab === name ? "active" : ""} onClick={() => open(name)}>{label}</button>
             ))}
@@ -83,14 +94,23 @@ export default function Dashboard() {
           </form>
         )}
         
-        {tab === "History" && <History />}
+        {tab === "History" && (
+          <>
+            <section className="hero">
+              <div>
+                <h1>Past <em>reports</em></h1>
+                <p>Every ECG you have checked, newest first.</p>
+              </div>
+            </section>
+            <History />
+          </>
+        )}
 
         {message === "Analysing..." ? <Loading /> : <p>{message}</p>}
         {output && (
           <ResultView output={output} selected={selected} onSelect={setSelected} onClose={() => open(tab)} />
         )}
       </main>
-    
-    </>
+    </div>
   );
 }
