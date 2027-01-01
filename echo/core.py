@@ -5,7 +5,7 @@ import json
 import nibabel as nib
 import numpy as np
 import onnxruntime as ort
-from PIL import Image
+from PIL import Image, ImageOps
 from scipy import ndimage
 
 NAMES = ["2CH_ED", "2CH_ES", "4CH_ED", "4CH_ES"]
@@ -27,6 +27,23 @@ def read_scan(data):
         raise ValueError("Need a 2D ultrasound .nii.gz file in the CAMUS format")
     spacing = np.array([array.shape[0] * y / 256, array.shape[1] * x / 256])
     return np.array(Image.fromarray(array).resize((256, 256), Image.BILINEAR)), spacing
+
+
+def read_picture(data):
+    """Turn a cropped PNG or JPG into a 256x256 picture. Pixels are assumed to be square."""
+    try:
+        image = Image.open(io.BytesIO(data))
+        assert image.format in ("PNG", "JPEG")
+        assert min(image.size) >= 64 and max(image.size) <= 2000
+        image = ImageOps.exif_transpose(image).convert("L")
+    except Exception:
+        raise ValueError("Need a PNG or JPG picture (64 to 2000 pixels), or a .nii.gz file")
+    spacing = np.array([image.height, image.width]) * 0.3 / 256
+    return np.array(image.resize((256, 256), Image.BILINEAR)), spacing
+
+
+def read_file(data):
+    return read_scan(data) if data[:2] == b"\x1f\x8b" else read_picture(data)
 
 
 def disks(mask, spacing):
@@ -69,7 +86,10 @@ class Echo:
 
     def predict(self, files):
         """files: {"2CH_ED": bytes, "2CH_ES": bytes, "4CH_ED": bytes, "4CH_ES": bytes}"""
-        scans = {name: read_scan(files[name]) for name in NAMES}
+        scans = {name: read_file(files[name]) for name in NAMES}
+        for view in ("2CH", "4CH"):
+            if not np.allclose(scans[f"{view}_ED"][1], scans[f"{view}_ES"][1], rtol=0.01):
+                raise ValueError(f"The two {view} pictures must be cropped to the same size")
         masks = {name: self.outline(scans[name][0]) for name in NAMES}
         full, squeezed = [
             volume((masks[f"2CH_{p}"], scans[f"2CH_{p}"][1]),
