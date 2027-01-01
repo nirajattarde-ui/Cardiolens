@@ -1,0 +1,32 @@
+{
+  "unet": {
+    "chamber": 0.9267,
+    "wall": 0.8616,
+    "upper": 0.8863,
+    "chamber_below_085": 21
+  },
+  "unet_resnet34": {
+    "chamber": 0.9345,
+    "wall": 0.8738,
+    "upper": 0.8992,
+    "chamber_below_085": 17
+  },
+  "deeplab": {
+    "chamber": 0.9352,
+    "wall": 0.8772,
+    "upper": 0.8994,
+    "chamber_below_085": 12
+  },
+  "segformer": {
+    "chamber": 0.9362,
+    "wall": 0.8789,
+    "upper": 0.9022,
+    "chamber_below_085": 10
+  },
+  "ensemble": {
+    "chamber": 0.9387,
+    "wall": 0.8829,
+    "upper": 0.9066,
+    "chamber_below_085": 8
+  }
+}
