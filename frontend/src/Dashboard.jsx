@@ -77,7 +77,7 @@ export default function Dashboard() {
         )}
         {choosing && tab === "Picture" && (
           <form className="card" onSubmit={(e) => upload(e, "/predict/image")}>
-            <p>Experimental. Works best with a 12-lead ECG on a pink grid: 3 rows of 4 leads, with a long lead II strip at the bottom. Crop to the grid first. Other layouts may give wrong results. Not a medical diagnosis.</p>
+            <p>Experimental. Works with 12-lead ECGs in 3×4, 6×2 or 12-row layouts. Crop to the grid first. Real printouts and photos may still give wrong results. Not a medical diagnosis.</p>
             <input type="file" name="picture" accept="image/*" required />
             <button>Analyse</button>
           </form>
