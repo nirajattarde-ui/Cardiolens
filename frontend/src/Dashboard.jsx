@@ -9,6 +9,16 @@ import { Loading, Patients } from "./Extras";
 import "./theme.css";
 import Echo from "./Echo";
 
+const ECG = ["Sample", "Signal", "Picture"];
+const FEATURES = [
+  ["Five ECG findings", "Normal, heart attack signs, ST/T changes, conduction problem and thickened heart."],
+  ["Signal or photo", "Upload 12-lead signal files, or a picture of an ECG (experimental)."],
+  ["Heart outlines and EF", "See the chambers coloured on ultrasound, with the pumping percentage."],
+  ["ECG paper view", "View all 12 leads as they look on paper."],
+  ["Printable report", "Plain-words ECG answers with a score for each finding."],
+  ["Past reports", "Your earlier ECG results are saved to your account."],
+];
+
 export default function Dashboard() {
   const [tab, setTab] = useState("Home");
   const [samples, setSamples] = useState([]);
@@ -46,7 +56,7 @@ export default function Dashboard() {
     run(path, new FormData(event.target));
   }
 
-  const choosing = ["Sample", "Signal", "Picture"].includes(tab) && !output;
+  const choosing = ECG.includes(tab) && !output;
 
   return (
     <div className="app">
@@ -54,7 +64,7 @@ export default function Dashboard() {
         <Brand />
         <nav>
           <button className={tab === "Home" ? "active" : ""} onClick={() => open("Home")}>Home</button>
-          <button className={["Sample", "Signal", "Picture"].includes(tab) ? "active" : ""} onClick={() => open("Sample")}>ECG test</button>
+          <button className={ECG.includes(tab) ? "active" : ""} onClick={() => open("Sample")}>ECG test</button>
           <button className={tab === "Echo" ? "active" : ""} onClick={() => open("Echo")}>Ultrasound</button>
           <button className={tab === "History" ? "active" : ""} onClick={() => open("History")}>Past reports</button>
           <button onClick={() => { sessionStorage.clear(); location.reload(); }}>Log out</button>
@@ -65,23 +75,32 @@ export default function Dashboard() {
           <>
             <section className="hero">
               <div>
-                <h1>Check your <em>heart</em></h1>
-                <p>Choose the test you want to run.</p>
+                <h1>Welcome to CardioLens</h1>
+                <p>Which test would you like to run?</p>
               </div>
             </section>
             <div className="home">
               <button onClick={() => open("Sample")}>
-                <svg viewBox="0 0 120 50" aria-hidden="true"><path d="M2 30h28l6-10 8 20 10-36 10 42 8-16h46" /></svg>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h5l2-6 4 12 3-9 2 3h4" /></svg>
                 <b>ECG test</b>
-                <span>Reads the heart's electricity from signal files or a photo. Gives five findings.</span>
-                <i>Start ECG →</i>
+                <span>Reads the heart's electricity from signal files or a photo.</span>
+                <i>Start ECG</i>
               </button>
               <button onClick={() => open("Echo")}>
-                <svg viewBox="0 0 120 50" aria-hidden="true"><path d="M60 3 24 42q36 12 72 0zM48 20q12-8 24 0M40 29q20-10 40 0M34 36q26-11 52 0" /></svg>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 18q8 4 16 0zM9 11q3-2 6 0M7.5 15q4.5-2.5 9 0" /></svg>
                 <b>Heart ultrasound</b>
                 <span>Outlines the heart chambers and estimates how much blood is pumped out.</span>
-                <i>Start ultrasound →</i>
+                <i>Start ultrasound</i>
               </button>
+            </div>
+            <h2 className="title">Features</h2>
+            <div className="features">
+              {FEATURES.map(([title, text]) => (
+                <div key={title}>
+                  <b>{title}</b>
+                  <span>{text}</span>
+                </div>
+              ))}
             </div>
             <p className="note">A student project. Not a medical diagnosis.</p>
           </>
