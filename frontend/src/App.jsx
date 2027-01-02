@@ -31,19 +31,18 @@ function Icon({ name, size = 22 }) {
 }
 
 const INFO = {
-  About: "CardioLens is a student project that reads ECGs with machine learning and deep learning.",
-  Features: "Sample patients, signal upload, photo upload, ECG paper view, printable report and history.",
-  leads: "A 12-lead ECG records the heart's electricity from 12 directions.",
-  findings: "Normal, heart attack signs, ST/T changes, conduction problem and thickened heart.",
-  models: "XGBoost, CNN, ResNet and CNN-Transformer read signals. A ResNet34 reads photos."
+  About: "CardioLens is a student project that reads ECGs and heart ultrasound pictures with machine learning and deep learning.",
+  Features: "ECG signal and photo reading, ultrasound outlines with ejection fraction, sample patients and ECG history.",
+  ecg: "A 12-lead ECG records the heart's electricity. We check for five findings.",
+  echo: "Heart ultrasound shows the chambers. We outline them and estimate how much blood is pumped out.",
+  models: "XGBoost, CNN, ResNet, CNN-Transformer and ResNet34 read ECGs. SegFormer reads ultrasound."
 };
 
 const CARDS = [
-  ["leads", "leads", "12 leads", "Reads the heart from 12 angles"],
-  ["findings", "chart", "5 findings", "Explained in plain words"],
-  ["models", "chip", "5 models", "Four for signals, one for photos"]
+  ["ecg", "wave", "ECG", "Signal files or a photo"],
+  ["echo", "logo", "Ultrasound", "Chambers and pumping"],
+  ["models", "chip", "6 models", "Machine and deep learning"]
 ];
-
 export default function App() {
   const [token, setToken] = useState(sessionStorage.getItem("token"));
   const [form, setForm] = useState({ email: "", password: "" });
@@ -90,8 +89,8 @@ export default function App() {
 
         <div className="lg-hero">
           <div>
-            <h1>Understand your <em>ECG</em> in plain words</h1>
-            <p>Upload, analyse and learn about your heart with ease.</p>
+            <h1>Understand your <em>heart</em> in plain words</h1>
+            <p>Read an ECG or a heart ultrasound with ease.</p>
           </div>
           <div className="lg-heart" aria-hidden="true">
             {photo ? <img src="/heart.png" alt="" onError={() => setPhoto(false)} /> : <Icon name="logo" size={190} />}
@@ -128,11 +127,11 @@ export default function App() {
           <div className="lg-brand">
             <Icon name="logo" size={64} />
             <h2>Cardio<em>Lens</em></h2>
-            <small>ECG reading assistant</small>
+            <small>Heart analysis assistant</small>
           </div>
           <div className="lg-welcome">
             <h3>Welcome to your heart check</h3>
-            <p>Sign in to read your first ECG.</p>
+            <p>Sign in to run your first test.</p>
           </div>
           <div className="lg-switch">
             {[["Sign in", false, "enter"], ["Create account", true, "user"]].map(([label, value, icon]) => (
@@ -155,7 +154,7 @@ export default function App() {
           <button className="lg-go" disabled={busy}><Icon name="enter" size={20} />{register ? "Create account" : "Sign in"} →</button>
           <p className="lg-msg" role="status">{message}</p>
           <ol>
-            {[["user", "Sign in"], ["wave", "Choose an ECG"], ["report", "Get your report"]].map(([icon, text], n) => (
+            {[["user", "Sign in"], ["wave", "Choose a test"], ["report", "Get your report"]].map(([icon, text], n) => (
               <li key={text}><i>{n + 1}</i><Icon name={icon} />{text}</li>
             ))}
           </ol>

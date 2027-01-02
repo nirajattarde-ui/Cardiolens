@@ -10,7 +10,7 @@ import "./theme.css";
 import Echo from "./Echo";
 
 export default function Dashboard() {
-  const [tab, setTab] = useState("Sample");
+  const [tab, setTab] = useState("Home");
   const [samples, setSamples] = useState([]);
   const [output, setOutput] = useState(null);
   const [selected, setSelected] = useState("NORM");
@@ -45,21 +45,47 @@ export default function Dashboard() {
     event.preventDefault();
     run(path, new FormData(event.target));
   }
-        
-  const choosing = tab !== "History" && tab !== "Echo" && !output;
+
+  const choosing = ["Sample", "Signal", "Picture"].includes(tab) && !output;
 
   return (
     <div className="app">
       <header className="topbar">
         <Brand />
         <nav>
-          <button className={tab !== "History" && tab !== "Echo" ? "active" : ""} onClick={() => open("Sample")}>New ECG test</button>
+          <button className={tab === "Home" ? "active" : ""} onClick={() => open("Home")}>Home</button>
+          <button className={["Sample", "Signal", "Picture"].includes(tab) ? "active" : ""} onClick={() => open("Sample")}>ECG test</button>
           <button className={tab === "Echo" ? "active" : ""} onClick={() => open("Echo")}>Ultrasound</button>
           <button className={tab === "History" ? "active" : ""} onClick={() => open("History")}>Past reports</button>
           <button onClick={() => { sessionStorage.clear(); location.reload(); }}>Log out</button>
         </nav>
       </header>
       <main>
+        {tab === "Home" && (
+          <>
+            <section className="hero">
+              <div>
+                <h1>Check your <em>heart</em></h1>
+                <p>Choose the test you want to run.</p>
+              </div>
+            </section>
+            <div className="home">
+              <button onClick={() => open("Sample")}>
+                <svg viewBox="0 0 120 50" aria-hidden="true"><path d="M2 30h28l6-10 8 20 10-36 10 42 8-16h46" /></svg>
+                <b>ECG test</b>
+                <span>Reads the heart's electricity from signal files or a photo. Gives five findings.</span>
+                <i>Start ECG →</i>
+              </button>
+              <button onClick={() => open("Echo")}>
+                <svg viewBox="0 0 120 50" aria-hidden="true"><path d="M60 3 24 42q36 12 72 0zM48 20q12-8 24 0M40 29q20-10 40 0M34 36q26-11 52 0" /></svg>
+                <b>Heart ultrasound</b>
+                <span>Outlines the heart chambers and estimates how much blood is pumped out.</span>
+                <i>Start ultrasound →</i>
+              </button>
+            </div>
+            <p className="note">A student project. Not a medical diagnosis.</p>
+          </>
+        )}
         {choosing && (
           <section className="hero">
             <div>
