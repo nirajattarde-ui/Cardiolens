@@ -68,6 +68,13 @@ def volume(two, four):
         raise ValueError("Could not find the heart chambers in these pictures")
     return np.pi / 4 * (a[0] * b[0]).sum() * max(a[1], b[1]) / 20
 
+def tidy(mask):
+    clean = np.zeros_like(mask)
+    for label in (1, 2, 3):
+        parts, n = ndimage.label(mask == label)
+        if n:
+            clean[parts == 1 + np.argmax(np.bincount(parts.ravel())[1:])] = label
+    return clean
 
 class Echo:
     def __init__(self, model_path, ef_path):
@@ -100,4 +107,4 @@ class Echo:
         ef = float(np.clip(self.fix["slope"] * ef + self.fix["shift"], 0, 100))
         return {"ef": round(ef, 1),
                 "images": {name: scans[name][0] for name in NAMES},
-                "masks": masks}
+                "masks": {name: tidy(mask) for name, mask in masks.items()}}
